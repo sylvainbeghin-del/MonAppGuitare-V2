@@ -18,7 +18,7 @@ jobs:
 
     - name: Generate Android Project
       run: |
-        mkdir -p app/src/main/java/com/example/guitarev3
+        mkdir -p app/src/main/java/com/example/harmonie
         mkdir -p app/src/main/assets
         mkdir -p app/src/main/res/mipmap-hdpi
         mkdir -p app/src/main/res/mipmap-mdpi
@@ -27,14 +27,13 @@ jobs:
         mkdir -p app/src/main/res/mipmap-xxxhdpi
 
         # Icône
-        curl -L "https://api.dicebear.com/7.x/initials/png?seed=G&backgroundColor=B565A7&textColor=ffffff&size=512" -o app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+        curl -L "https://api.dicebear.com/7.x/initials/png?seed=H&backgroundColor=B565A7&textColor=ffffff&size=512" -o app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
         convert app/src/main/res/mipmap-xxxhdpi/ic_launcher.png \( +clone -alpha extract -draw 'fill black polygon 0,0 0,512 512,512 512,0 fill white circle 256,256 256,0' \( +clone -flip \) -compose Multiply -composite \( +clone -flop \) -compose Multiply -composite \) -alpha off -compose CopyOpacity -composite app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
         cp app/src/main/res/mipmap-xxxhdpi/ic_launcher.png app/src/main/res/mipmap-xxhdpi/ic_launcher.png
         cp app/src/main/res/mipmap-xxxhdpi/ic_launcher.png app/src/main/res/mipmap-xhdpi/ic_launcher.png
         cp app/src/main/res/mipmap-xxxhdpi/ic_launcher.png app/src/main/res/mipmap-hdpi/ic_launcher.png
         cp app/src/main/res/mipmap-xxxhdpi/ic_launcher.png app/src/main/res/mipmap-mdpi/ic_launcher.png
 
-        # Configuration Gradle
         cat << 'EOF' > build.gradle
         buildscript {
             repositories {
@@ -58,14 +57,14 @@ jobs:
             id 'com.android.application'
         }
         android {
-            namespace 'com.example.guitarev3'
+            namespace 'com.example.harmonie'
             compileSdk 34
             defaultConfig {
-                applicationId "com.example.guitarev3"
+                applicationId "com.example.harmonie"
                 minSdk 21
                 targetSdk 34
                 versionCode 1
-                versionName "3.0"
+                versionName "1.0"
             }
         }
         EOF
@@ -74,13 +73,12 @@ jobs:
         include ':app'
         EOF
         
-        # Manifeste (Paysage)
         cat << 'EOF' > app/src/main/AndroidManifest.xml
         <?xml version="1.0" encoding="utf-8"?>
         <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <application
                 android:allowBackup="true"
-                android:label="Guitare V3"
+                android:label="Harmonie"
                 android:icon="@mipmap/ic_launcher"
                 android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
                 <activity
@@ -97,9 +95,8 @@ jobs:
         </manifest>
         EOF
         
-        # Code Java
-        cat << 'EOF' > app/src/main/java/com/example/guitarev3/MainActivity.java
-        package com.example.guitarev3;
+        cat << 'EOF' > app/src/main/java/com/example/harmonie/MainActivity.java
+        package com.example.harmonie;
 
         import android.os.Bundle;
         import android.webkit.WebView;
@@ -135,14 +132,13 @@ jobs:
         }
         EOF
         
-        # Fichier HTML
         cat << 'EOF' > app/src/main/assets/index.html
         <!DOCTYPE html>
         <html lang="fr">
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-            <title>Harmonie V3</title>
+            <title>Harmonie</title>
             <style>
                 body {
                     background: linear-gradient(to bottom, #B565A7, #6A2C5C);
@@ -329,8 +325,9 @@ jobs:
         gradle wrapper --gradle-version 8.7
         ./gradlew assembleDebug
         
-    - name: Upload APK
+    # C'est ici qu'on change la façon de télécharger le fichier
+    - name: Upload APK Directement
       uses: actions/upload-artifact@v4
       with:
-        name: app-debug
+        name: Harmonie-APK
         path: '**/build/outputs/apk/debug/*.apk'
