@@ -135,7 +135,7 @@ jobs:
         }
         EOF
         
-        # Fichier HTML (Prototype avec les 2 couches et la bonne gamme)
+        # Fichier HTML (Prototype avec les 2 couches)
         cat << 'EOF' > app/src/main/assets/index.html
         <!DOCTYPE html>
         <html lang="fr">
