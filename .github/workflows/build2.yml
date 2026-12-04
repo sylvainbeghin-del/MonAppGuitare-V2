@@ -156,7 +156,7 @@ jobs:
                     height: 100vh;
                     overflow: hidden;
                     box-sizing: border-box;
-                    justify-content: space-evenly; /* Répartit l'espace équitablement */
+                    justify-content: space-evenly; 
                 }
                 
                 .main-content {
@@ -184,7 +184,7 @@ jobs:
                     width: 2000px;
                 }
                 .note {
-                    width: 40px; /* Réduit de 45 à 40 */
+                    width: 40px;
                     height: 40px;
                     display: flex;
                     justify-content: center;
@@ -218,7 +218,7 @@ jobs:
                     border-radius: 15px;
                 }
                 .slot {
-                    width: 40px; /* Réduit */
+                    width: 40px;
                     height: 40px;
                     border: 2px solid rgba(255,255,255,0.2);
                     border-radius: 8px;
@@ -261,7 +261,6 @@ jobs:
         </head>
         <body>
             <div class="main-content">
-                <!-- Couche 1 : Ruban chromatique -->
                 <div class="container">
                     <div class="diatonic-mask"></div>
                     <div class="chromatic-track" id="track">
@@ -270,11 +269,9 @@ jobs:
                     </div>
                 </div>
 
-                <!-- Couche 2 : Grille diatonique -->
                 <div class="diatonic-grid" id="diatonic-grid"></div>
             </div>
 
-            <!-- Boutons des 12 notes -->
             <div class="controls">
                 <button onclick="moveScale(0)">C</button>
                 <button onclick="moveScale(1)">C#</button>
@@ -305,7 +302,6 @@ jobs:
 
                 function moveScale(rootIndex) {
                     const track = document.getElementById('track');
-                    // Ajustement du décalage en fonction de la nouvelle taille des notes (40px + marges de 3px = 46px)
                     const offset = rootIndex * 46; 
                     track.style.transform = `translateX(-${offset}px)`;
 
