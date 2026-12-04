@@ -18,7 +18,7 @@ jobs:
 
     - name: Generate Android Project
       run: |
-        mkdir -p app/src/main/java/com/example/guitarev2
+        mkdir -p app/src/main/java/com/example/guitarev3
         mkdir -p app/src/main/assets
         mkdir -p app/src/main/res/mipmap-hdpi
         mkdir -p app/src/main/res/mipmap-mdpi
@@ -58,14 +58,14 @@ jobs:
             id 'com.android.application'
         }
         android {
-            namespace 'com.example.guitarev2'
+            namespace 'com.example.guitarev3'
             compileSdk 34
             defaultConfig {
-                applicationId "com.example.guitarev2"
+                applicationId "com.example.guitarev3"
                 minSdk 21
                 targetSdk 34
                 versionCode 1
-                versionName "2.0"
+                versionName "3.0"
             }
         }
         EOF
@@ -80,7 +80,7 @@ jobs:
         <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <application
                 android:allowBackup="true"
-                android:label="Guitare V2"
+                android:label="Guitare V3"
                 android:icon="@mipmap/ic_launcher"
                 android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
                 <activity
@@ -98,8 +98,8 @@ jobs:
         EOF
         
         # Code Java
-        cat << 'EOF' > app/src/main/java/com/example/guitarev2/MainActivity.java
-        package com.example.guitarev2;
+        cat << 'EOF' > app/src/main/java/com/example/guitarev3/MainActivity.java
+        package com.example.guitarev3;
 
         import android.os.Bundle;
         import android.webkit.WebView;
@@ -135,14 +135,14 @@ jobs:
         }
         EOF
         
-        # Fichier HTML (Ajusté pour tout faire tenir à l'écran)
+        # Fichier HTML
         cat << 'EOF' > app/src/main/assets/index.html
         <!DOCTYPE html>
         <html lang="fr">
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-            <title>Harmonie V2</title>
+            <title>Harmonie V3</title>
             <style>
                 body {
                     background: linear-gradient(to bottom, #B565A7, #6A2C5C);
