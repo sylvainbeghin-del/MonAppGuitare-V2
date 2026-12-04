@@ -1,0 +1,260 @@
+name: Build APK
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        
+    - name: Install ImageMagick
+      run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+    - name: Generate Android Project
+      run: |
+        mkdir -p app/src/main/java/com/example/guitarev2
+        mkdir -p app/src/main/res/mipmap-hdpi
+        mkdir -p app/src/main/res/mipmap-mdpi
+        mkdir -p app/src/main/res/mipmap-xhdpi
+        mkdir -p app/src/main/res/mipmap-xxhdpi
+        mkdir -p app/src/main/res/mipmap-xxxhdpi
+
+        # Icône
+        curl -L "https://api.dicebear.com/7.x/initials/png?seed=G&backgroundColor=B565A7&textColor=ffffff&size=512" -o app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+        convert app/src/main/res/mipmap-xxxhdpi/ic_launcher.png \( +clone -alpha extract -draw 'fill black polygon 0,0 0,512 512,512 512,0 fill white circle 256,256 256,0' \( +clone -flip \) -compose Multiply -composite \( +clone -flop \) -compose Multiply -composite \) -alpha off -compose CopyOpacity -composite app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+        cp app/src/main/res/mipmap-xxxhdpi/ic_launcher.png app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+        cp app/src/main/res/mipmap-xxxhdpi/ic_launcher.png app/src/main/res/mipmap-xhdpi/ic_launcher.png
+        cp app/src/main/res/mipmap-xxxhdpi/ic_launcher.png app/src/main/res/mipmap-hdpi/ic_launcher.png
+        cp app/src/main/res/mipmap-xxxhdpi/ic_launcher.png app/src/main/res/mipmap-mdpi/ic_launcher.png
+
+        # Configuration Gradle
+        cat << 'EOF' > build.gradle
+        buildscript {
+            repositories {
+                google()
+                mavenCentral()
+            }
+            dependencies {
+                classpath 'com.android.tools.build:gradle:8.6.0'
+            }
+        }
+        allprojects {
+            repositories {
+                google()
+                mavenCentral()
+            }
+        }
+        EOF
+        
+        cat << 'EOF' > app/build.gradle
+        plugins {
+            id 'com.android.application'
+        }
+        android {
+            namespace 'com.example.guitarev2'
+            compileSdk 34
+            defaultConfig {
+                applicationId "com.example.guitarev2"
+                minSdk 21
+                targetSdk 34
+                versionCode 1
+                versionName "2.0"
+            }
+        }
+        EOF
+        
+        cat << 'EOF' > settings.gradle
+        include ':app'
+        EOF
+        
+        # Manifeste
+        cat << 'EOF' > app/src/main/AndroidManifest.xml
+        <?xml version="1.0" encoding="utf-8"?>
+        <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application
+                android:allowBackup="true"
+                android:label="Guitare V2"
+                android:icon="@mipmap/ic_launcher"
+                android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+                <activity
+                    android:name=".MainActivity"
+                    android:screenOrientation="fullSensor"
+                    android:exported="true">
+                    <intent-filter>
+                        <action android:name="android.intent.action.MAIN" />
+                        <category android:name="android.intent.category.LAUNCHER" />
+                    </intent-filter>
+                </activity>
+            </application>
+        </manifest>
+        EOF
+        
+        # Code Java
+        cat << 'EOF' > app/src/main/java/com/example/guitarev2/MainActivity.java
+        package com.example.guitarev2;
+
+        import android.os.Bundle;
+        import android.webkit.WebView;
+        import android.webkit.WebSettings;
+        import android.webkit.WebViewClient;
+        import android.app.Activity;
+        import android.view.View;
+
+        public class MainActivity extends Activity {
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+                super.onCreate(savedInstanceState);
+                
+                getWindow().getDecorView().setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+                
+                WebView myWebView = new WebView(this);
+                setContentView(myWebView);
+                
+                WebSettings webSettings = myWebView.getSettings();
+                webSettings.setJavaScriptEnabled(true);
+                webSettings.setDomStorageEnabled(true);
+                webSettings.setMediaPlaybackRequiresUserGesture(false);
+                myWebView.setWebViewClient(new WebViewClient());
+                
+                myWebView.loadUrl("file:///android_asset/index.html");
+            }
+        }
+        EOF
+        
+        # Fichier HTML (Prototype)
+        cat << 'EOF' > app/src/main/assets/index.html
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+            <title>Harmonie V2</title>
+            <style>
+                body {
+                    background: linear-gradient(to bottom, #B565A7, #6A2C5C);
+                    font-family: sans-serif;
+                    color: white;
+                    margin: 0;
+                    padding: 20px;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    height: 100vh;
+                    overflow: hidden;
+                }
+                h1 { text-shadow: 2px 2px 4px #000; margin-top: 20px; }
+                
+                .container {
+                    position: relative;
+                    width: 100%;
+                    max-width: 800px;
+                    overflow: hidden;
+                    background: rgba(0,0,0,0.2);
+                    border-radius: 15px;
+                    padding: 20px;
+                    margin-top: 30px;
+                }
+
+                .chromatic-track {
+                    display: flex;
+                    transition: transform 0.5s ease-in-out;
+                    width: 2000px;
+                }
+                .note {
+                    width: 60px;
+                    height: 60px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    border: 1px solid white;
+                    margin: 0 5px;
+                    border-radius: 50%;
+                    background: rgba(255,255,255,0.2);
+                    font-weight: bold;
+                }
+
+                .diatonic-mask {
+                    position: absolute;
+                    top: 20px;
+                    left: 20px;
+                    height: 60px;
+                    width: 490px;
+                    background: rgba(255, 255, 255, 0.1);
+                    border: 3px dashed #fff;
+                    border-radius: 10px;
+                    pointer-events: none;
+                }
+
+                .controls {
+                    margin-top: 50px;
+                    display: flex;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                    justify-content: center;
+                }
+                button {
+                    background: white;
+                    color: #6A2C5C;
+                    border: none;
+                    padding: 10px 20px;
+                    border-radius: 20px;
+                    font-weight: bold;
+                    cursor: pointer;
+                }
+            </style>
+        </head>
+        <body>
+            <h1>Mon App Guitare V2</h1>
+
+            <div class="container">
+                <div class="diatonic-mask"></div>
+                <div class="chromatic-track" id="track">
+                    <div class="note">C</div><div class="note">C#</div><div class="note">D</div><div class="note">D#</div><div class="note">E</div><div class="note">F</div><div class="note">F#</div><div class="note">G</div><div class="note">G#</div><div class="note">A</div><div class="note">A#</div><div class="note">B</div>
+                    <div class="note">C</div><div class="note">C#</div><div class="note">D</div><div class="note">D#</div><div class="note">E</div><div class="note">F</div><div class="note">F#</div><div class="note">G</div><div class="note">G#</div><div class="note">A</div><div class="note">A#</div><div class="note">B</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button onclick="moveScale(0)">C</button>
+                <button onclick="moveScale(1)">C#</button>
+                <button onclick="moveScale(2)">D</button>
+                <button onclick="moveScale(3)">D#</button>
+                <button onclick="moveScale(4)">E</button>
+                <button onclick="moveScale(5)">F</button>
+            </div>
+
+            <script>
+                function moveScale(index) {
+                    const track = document.getElementById('track');
+                    const offset = index * 70; 
+                    track.style.transform = `translateX(-${offset}px)`;
+                }
+            </script>
+        </body>
+        </html>
+        EOF
+        
+    - name: Build with Gradle
+      run: |
+        export ANDROID_HOME=/usr/local/lib/android/sdk
+        export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
+        gradle wrapper --gradle-version 8.7
+        ./gradlew assembleDebug
+        
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-debug
+        path: '**/build/outputs/apk/debug/*.apk'
